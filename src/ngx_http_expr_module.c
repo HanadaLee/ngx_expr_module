@@ -46,9 +46,9 @@ typedef struct {
 
 struct ngx_http_expr_def_s {
     ngx_http_expr_func_t               *func;
-    unsigned                           ignore_case:1;
-    unsigned                           bool_value:1;
-    unsigned                           negative:1;
+    unsigned                            ignore_case:1;
+    unsigned                            bool_value:1;
+    unsigned                            negative:1;
     union {
         ngx_http_complex_value_t       values[3];
 
@@ -60,18 +60,18 @@ struct ngx_http_expr_def_s {
 
         struct {
             ngx_http_complex_value_t   value;
-            ngx_expr_ip_ranges_t       *ranges;
+            ngx_expr_ip_ranges_t      *ranges;
         } ip_range;
 
 #if (NGX_PCRE)
         struct {
             ngx_http_complex_value_t   value;
-            ngx_http_regex_t           *regex;
+            ngx_http_regex_t          *regex;
         } regex_match;
 #endif
 
         ngx_array_t                    terms;       /* ngx_expr_term_t */
-        ngx_http_expr_time_t           *time;
+        ngx_http_expr_time_t          *time;
     } u;
 };
 
@@ -431,32 +431,32 @@ static ngx_command_t  ngx_http_expr_commands[] = {
 
 
 static ngx_http_module_t  ngx_http_expr_module_ctx = {
-    NULL,                                      /* preconfiguration */
-    ngx_http_expr_postconfiguration,      /* postconfiguration */
+    NULL,                               /* preconfiguration */
+    ngx_http_expr_postconfiguration,    /* postconfiguration */
 
-    ngx_http_expr_create_main_conf,       /* create main configuration */
-    NULL,                                      /* init main configuration */
+    ngx_http_expr_create_main_conf,     /* create main configuration */
+    NULL,                               /* init main configuration */
 
-    NULL,                                      /* create server configuration */
-    NULL,                                      /* merge server configuration */
+    NULL,                               /* create server configuration */
+    NULL,                               /* merge server configuration */
 
-    ngx_http_expr_create_loc_conf,        /* create location conf */
-    ngx_http_expr_merge_loc_conf          /* merge location conf */
+    ngx_http_expr_create_loc_conf,      /* create location conf */
+    ngx_http_expr_merge_loc_conf        /* merge location conf */
 };
 
 
 ngx_module_t  ngx_http_expr_module = {
     NGX_MODULE_V1,
-    &ngx_http_expr_module_ctx,            /* module context */
-    ngx_http_expr_commands,               /* module directives */
-    NGX_HTTP_MODULE,                           /* module type */
-    NULL,                                      /* init master */
-    NULL,                                      /* init module */
-    NULL,                                      /* init process */
-    NULL,                                      /* init thread */
-    NULL,                                      /* exit thread */
-    NULL,                                      /* exit process */
-    NULL,                                      /* exit master */
+    &ngx_http_expr_module_ctx,          /* module context */
+    ngx_http_expr_commands,             /* module directives */
+    NGX_HTTP_MODULE,                    /* module type */
+    NULL,                               /* init master */
+    NULL,                               /* init module */
+    NULL,                               /* init process */
+    NULL,                               /* init thread */
+    NULL,                               /* exit thread */
+    NULL,                               /* exit process */
+    NULL,                               /* exit master */
     NGX_MODULE_V1_PADDING
 };
 
@@ -504,7 +504,7 @@ ngx_http_expr_from_when_cmd_type(ngx_uint_t type)
 static ngx_http_expr_func_t *
 ngx_http_expr_find_func(ngx_str_t *name, ngx_uint_t *negative)
 {
-    ngx_str_t                    base;
+    ngx_str_t                     base;
     ngx_http_expr_func_t         *func;
 
     base = *name;
@@ -625,9 +625,9 @@ static ngx_int_t
 ngx_http_expr_parse_time(ngx_conf_t *cf,
     ngx_http_expr_def_t *definition, ngx_uint_t first)
 {
-    ngx_str_t                    part, *value;
-    ngx_int_t                    gmt_offset, rc;
-    ngx_uint_t                   i, timezone_set;
+    ngx_str_t                     part, *value;
+    ngx_int_t                     gmt_offset, rc;
+    ngx_uint_t                    i, timezone_set;
     ngx_http_expr_time_t         *time;
 
     time = ngx_pcalloc(cf->pool, sizeof(ngx_http_expr_time_t));
@@ -656,7 +656,7 @@ ngx_http_expr_parse_time(ngx_conf_t *cf,
         i++;
     }
 
-    for (; i < cf->args->nelts; i++) {
+    for ( /* void */ ; i < cf->args->nelts; i++) {
         rc = ngx_expr_parse_timezone(cf, &value[i], &gmt_offset);
         if (rc == NGX_OK) {
             if (timezone_set) {
@@ -797,10 +797,10 @@ ngx_http_expr_parse_definition(ngx_conf_t *cf,
     ngx_http_expr_def_t *definition, ngx_uint_t first)
 {
     ngx_str_t                   *value;
-    ngx_uint_t                  argc, i;
+    ngx_uint_t                   argc, i;
 #if (NGX_PCRE)
-    u_char                      errstr[NGX_MAX_CONF_ERRSTR];
-    ngx_regex_compile_t         rc;
+    u_char                       errstr[NGX_MAX_CONF_ERRSTR];
+    ngx_regex_compile_t          rc;
 #endif
 
     value = cf->args->elts;
@@ -918,13 +918,13 @@ ngx_http_expr(ngx_conf_t *cf, ngx_command_t *cmd, void *conf)
     ngx_http_expr_loc_conf_t  *clcf = conf;
 
     ngx_str_t                           *value;
-    ngx_expr_id_t                       expr_id;
+    ngx_expr_id_t                        expr_id;
     ngx_http_expr_def_t                 *definition, **slot;
     ngx_expr_name_t                     *name;
     ngx_http_expr_main_conf_t           *cmcf;
     ngx_http_expr_func_t                *func, *modifier;
     ngx_http_expr_scope_entry_t         *entry;
-    ngx_uint_t                          first, modifier_negative, negative;
+    ngx_uint_t                           first, modifier_negative, negative;
 
     (void) cmd;
 
@@ -1030,9 +1030,9 @@ ngx_http_expr(ngx_conf_t *cf, ngx_command_t *cmd, void *conf)
 static char *
 ngx_http_expr_when(ngx_conf_t *cf, ngx_command_t *cmd, void *conf)
 {
-    ngx_uint_t                        saved_cmd_type, when_type;
-    ngx_array_t                       terms;
-    ngx_expr_when_id_t                expr_id, saved_expr_id;
+    ngx_uint_t                         saved_cmd_type, when_type;
+    ngx_array_t                        terms;
+    ngx_expr_when_id_t                 expr_id, saved_expr_id;
     ngx_http_expr_main_conf_t         *cmcf;
     char                              *rv;
     ngx_expr_registry_t               *registry;
@@ -1283,10 +1283,10 @@ static ngx_int_t
 ngx_http_expr_time_handler(ngx_http_request_t *r,
     ngx_http_expr_def_t *definition, ngx_uint_t depth)
 {
-    time_t                       now;
-    ngx_tm_t                     tm;
-    ngx_str_t                    value;
-    ngx_int_t                    result;
+    time_t                        now;
+    ngx_tm_t                      tm;
+    ngx_str_t                     value;
+    ngx_int_t                     result;
     ngx_http_expr_time_t         *time;
 
     time = definition->u.time;
@@ -1326,8 +1326,8 @@ static ngx_int_t
 ngx_http_expr_logic_handler(ngx_http_request_t *r,
     ngx_http_expr_def_t *definition, ngx_uint_t depth)
 {
-    ngx_int_t               cmp;
-    ngx_uint_t              i;
+    ngx_int_t                cmp;
+    ngx_uint_t               i;
     ngx_expr_term_t         *term;
 
     if (definition->func->type >= NGX_EXPR_FUNC_LOGIC_FIRST
@@ -1396,9 +1396,9 @@ static ngx_int_t
 ngx_http_expr_string_handler(ngx_http_request_t *r,
     ngx_http_expr_def_t *definition, ngx_uint_t depth)
 {
-    ngx_str_t                    a, b;
-    ngx_int_t                    result;
-    ngx_uint_t                   i;
+    ngx_str_t                     a, b;
+    ngx_int_t                     result;
+    ngx_uint_t                    i;
     ngx_http_complex_value_t     *list_value;
     ngx_http_complex_value_t     *value;
 
@@ -1496,9 +1496,10 @@ static ngx_int_t
 ngx_http_expr_number_handler(ngx_http_request_t *r,
     ngx_http_expr_def_t *definition, ngx_uint_t depth)
 {
-    ngx_str_t                    a, b, zero;
-    ngx_int_t                    result;
-    ngx_uint_t                   i;
+    ngx_str_t                     a, b;
+    ngx_expr_number_t             left, right;
+    ngx_int_t                     result;
+    ngx_uint_t                    i;
     ngx_http_complex_value_t     *list_value;
     ngx_http_complex_value_t     *value;
 
@@ -1533,12 +1534,13 @@ ngx_http_expr_number_handler(ngx_http_request_t *r,
 
         for (i = 0; i < definition->u.list.list_values.nelts; i++) {
             if (ngx_http_complex_value(r, &list_value[i], &b) != NGX_OK
-                || ngx_expr_compare_numbers(&a, &b, &result) != NGX_OK)
+                || (i == 0 && ngx_expr_parse_number(&a, &left) != NGX_OK)
+                || ngx_expr_parse_number(&b, &right) != NGX_OK)
             {
                 return 0;
             }
 
-            if (result == 0) {
+            if (ngx_expr_number_compare(&left, &right) == 0) {
                 return ngx_http_expr_apply_negation(definition, 1);
             }
         }
@@ -1551,29 +1553,30 @@ ngx_http_expr_number_handler(ngx_http_request_t *r,
     }
 
     if (definition->func->type == NGX_EXPR_FUNC_NUM_RANGE) {
-        if (definition->u.values[2].value.data == NULL) {
-            zero.len = 1;
-            zero.data = (u_char *) "0";
+        if (ngx_expr_parse_number(&a, &left) != NGX_OK) {
+            return 0;
+        }
 
-            if (ngx_expr_compare_numbers(&a, &zero, &result) != NGX_OK
-                || result < 0
-                || ngx_expr_compare_numbers(&a, &b, &result) != NGX_OK)
+        if (definition->u.values[2].value.data == NULL) {
+            if (left.negative || ngx_expr_parse_number(&b, &right) != NGX_OK)
             {
                 return 0;
             }
 
+            result = ngx_expr_number_compare(&left, &right);
             return ngx_http_expr_apply_negation(definition, result <= 0);
         }
 
-        if (ngx_expr_compare_numbers(&a, &b, &result) != NGX_OK
-            || result < 0
+        if (ngx_expr_parse_number(&b, &right) != NGX_OK
+            || ngx_expr_number_compare(&left, &right) < 0
             || ngx_http_complex_value(r, &definition->u.values[2], &b)
                != NGX_OK
-            || ngx_expr_compare_numbers(&a, &b, &result) != NGX_OK)
+            || ngx_expr_parse_number(&b, &right) != NGX_OK)
         {
             return 0;
         }
 
+        result = ngx_expr_number_compare(&left, &right);
         return ngx_http_expr_apply_negation(definition, result <= 0);
     }
 
@@ -1615,9 +1618,9 @@ static ngx_int_t
 ngx_http_expr_ip_handler(ngx_http_request_t *r,
     ngx_http_expr_def_t *definition, ngx_uint_t depth)
 {
-    ngx_str_t                    value;
-    ngx_int_t                    result;
-    ngx_expr_ip_t                ip;
+    ngx_str_t                     value;
+    ngx_int_t                     result;
+    ngx_expr_ip_t                 ip;
     ngx_http_complex_value_t     *complex_value;
 
     if (definition->func->type == NGX_EXPR_FUNC_IP_RANGE) {
@@ -1729,18 +1732,18 @@ ngx_http_expr_eval_id(ngx_http_request_t *r, ngx_expr_id_t id, ngx_uint_t depth)
 ngx_int_t
 ngx_http_expr_get_result(ngx_http_request_t *r, ngx_expr_when_id_t expr_id)
 {
-    ngx_uint_t                        i;
+    ngx_uint_t                         i;
     ngx_expr_term_t                   *term;
 #if (NGX_DEBUG)
-    ngx_expr_name_t  *name;
+    ngx_expr_name_t                   *name;
 #endif
     ngx_expr_when_t                   *expr;
     ngx_http_expr_main_conf_t         *cmcf;
     ngx_http_expr_loc_conf_t          *clcf;
-    ngx_int_t                         result;
+    ngx_int_t                          result;
 #if (NGX_DEBUG)
-    ngx_uint_t                    type;
-    ngx_http_expr_scope_entry_t  *entry;
+    ngx_uint_t                         type;
+    ngx_http_expr_scope_entry_t       *entry;
 #endif
 
     if (expr_id == NGX_EXPR_NO_WHEN_ID) {
@@ -1770,18 +1773,20 @@ ngx_http_expr_get_result(ngx_http_request_t *r, ngx_expr_when_id_t expr_id)
         }
 
 #if (NGX_DEBUG)
-        type = NGX_EXPR_FUNC_INVALID;
-        entry = ngx_expr_index_get(&clcf->effective, term[i].expr_id);
-        if (entry != NULL) {
-            type = entry->type;
-        }
+        if (r->connection->log->log_level & NGX_LOG_DEBUG_HTTP) {
+            type = NGX_EXPR_FUNC_INVALID;
+            entry = ngx_expr_index_get(&clcf->effective, term[i].expr_id);
+            if (entry != NULL) {
+                type = entry->type;
+            }
 
-        ngx_log_debug7(NGX_LOG_DEBUG_HTTP, r->connection->log, 0,
-                       "when expression, expr:%ui term:%ui id:%ui "
-                       "name:\"%V\" negative:%ui type:%ui result:%i",
-                       expr_id, i, term[i].expr_id,
-                       &name[term[i].expr_id].name, term[i].negative,
-                       type, result);
+            ngx_log_debug7(NGX_LOG_DEBUG_HTTP, r->connection->log, 0,
+                           "when expression, expr:%ui term:%ui id:%ui "
+                           "name:\"%V\" negative:%ui type:%ui result:%i",
+                           expr_id, i, term[i].expr_id,
+                           &name[term[i].expr_id].name, term[i].negative,
+                           type, result);
+        }
 #endif
 
         if (!result) {
@@ -1895,7 +1900,7 @@ ngx_int_t
 ngx_http_get_expr_complex_value(ngx_http_request_t *r,
     ngx_array_t *values, ngx_str_t *value)
 {
-    size_t                                    element_size, expr_id_offset;
+    size_t                                     element_size, expr_id_offset;
     ngx_http_expr_complex_value_ctx_t         *ctx;
 
     element_size = sizeof(ngx_http_expr_complex_value_ctx_t);
@@ -1918,7 +1923,7 @@ size_t
 ngx_http_get_expr_complex_value_size(ngx_http_request_t *r,
     ngx_array_t *values, size_t default_value)
 {
-    size_t                                    element_size, expr_id_offset;
+    size_t                                     element_size, expr_id_offset;
     ngx_http_expr_complex_value_ctx_t         *ctx;
 
     element_size = sizeof(ngx_http_expr_complex_value_ctx_t);
@@ -1939,7 +1944,7 @@ ngx_msec_t
 ngx_http_get_expr_complex_value_msec(ngx_http_request_t *r,
     ngx_array_t *values, ngx_msec_t default_value)
 {
-    size_t                                    element_size, expr_id_offset;
+    size_t                                     element_size, expr_id_offset;
     ngx_http_expr_complex_value_ctx_t         *ctx;
 
     element_size = sizeof(ngx_http_expr_complex_value_ctx_t);
@@ -1964,7 +1969,7 @@ time_t
 ngx_http_get_expr_complex_value_sec(ngx_http_request_t *r,
     ngx_array_t *values, time_t default_value)
 {
-    size_t                                    element_size, expr_id_offset;
+    size_t                                     element_size, expr_id_offset;
     ngx_http_expr_complex_value_ctx_t         *ctx;
 
     element_size = sizeof(ngx_http_expr_complex_value_ctx_t);

@@ -68,6 +68,15 @@ typedef enum {
 
 
 typedef struct {
+    ngx_uint_t                      negative;
+    u_char                         *integer;
+    size_t                          integer_len;
+    u_char                         *fraction;
+    size_t                          fraction_len;
+} ngx_expr_number_t;
+
+
+typedef struct {
     ngx_str_t                name;
     ngx_expr_id_t            id;
     unsigned                 defined:1;
@@ -154,19 +163,19 @@ typedef struct {
 
 typedef struct {
     void                    *value;
-    ngx_expr_when_id_t      expr_id;
+    ngx_expr_when_id_t       expr_id;
 } ngx_conf_expr_ptr_ctx_t;
 
 
 typedef struct {
     ngx_array_t             *value;
-    ngx_expr_when_id_t      expr_id;
+    ngx_expr_when_id_t       expr_id;
 } ngx_conf_expr_str_array_ctx_t;
 
 
 typedef struct {
     ngx_array_t             *value;
-    ngx_expr_when_id_t      expr_id;
+    ngx_expr_when_id_t       expr_id;
 } ngx_conf_expr_keyval_ctx_t;
 
 
@@ -253,14 +262,18 @@ ngx_int_t ngx_expr_str_ends_with(ngx_str_t *value, ngx_str_t *suffix,
     ngx_uint_t ignore_case);
 ngx_int_t ngx_expr_str_contains(ngx_str_t *value, ngx_str_t *part,
     ngx_uint_t ignore_case);
+ngx_int_t ngx_expr_parse_number(ngx_str_t *value,
+    ngx_expr_number_t *number);
+ngx_int_t ngx_expr_number_compare(ngx_expr_number_t *a,
+    ngx_expr_number_t *b);
 ngx_int_t ngx_expr_is_number(ngx_str_t *value);
 ngx_int_t ngx_expr_compare_numbers(ngx_str_t *a, ngx_str_t *b,
     ngx_int_t *result);
 ngx_int_t ngx_expr_parse_uint_range(ngx_str_t *value,
     ngx_int_t *start, ngx_int_t *end);
 ngx_int_t ngx_expr_set_time_range(ngx_conf_t *cf,
-    ngx_expr_range_t *range, ngx_str_t *value,
-    ngx_int_t minimum, ngx_int_t maximum, const char *field);
+    ngx_expr_range_t  *range, ngx_str_t *value,
+    ngx_int_t          minimum, ngx_int_t maximum, const char *field);
 ngx_int_t ngx_expr_parse_timezone(ngx_conf_t *cf, ngx_str_t *value,
     ngx_int_t *gmt_offset);
 ngx_int_t ngx_expr_range_matches(ngx_expr_range_t *range, ngx_int_t value);
@@ -336,8 +349,8 @@ ngx_int_t ngx_conf_merge_expr_bitmask_value(ngx_conf_t *cf,
     ngx_array_t **values, ngx_array_t *prev, ngx_uint_t default_value);
 
 char *ngx_expr_call_ptr_slot(ngx_conf_t *cf,
-    ngx_command_t *cmd, void *conf, size_t element_size,
-    size_t value_offset, size_t expr_id_offset,
+    ngx_command_t  *cmd, void *conf, size_t element_size,
+    size_t          value_offset, size_t expr_id_offset,
     char *(*setter)(ngx_conf_t *, ngx_command_t *, void *));
 char *ngx_conf_set_conditional_flag_slot(ngx_conf_t *cf,
     ngx_command_t *cmd, void *conf);

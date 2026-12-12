@@ -20,15 +20,6 @@ typedef void (*ngx_expr_init_value_pt)(void *ctx, size_t value_offset);
 
 
 typedef struct {
-    ngx_uint_t                     negative;
-    u_char                         *integer;
-    size_t                         integer_len;
-    u_char                         *fraction;
-    size_t                         fraction_len;
-} ngx_expr_number_t;
-
-
-typedef struct {
     ngx_rbtree_node_t              node;
     u_char                         start[NGX_EXPR_IP_KEY_LEN];
     u_char                         end[NGX_EXPR_IP_KEY_LEN];
@@ -78,8 +69,6 @@ struct ngx_expr_set_s {
 };
 
 
-static ngx_int_t ngx_expr_number_compare(ngx_expr_number_t *a,
-    ngx_expr_number_t *b);
 static int ngx_libc_cdecl ngx_expr_set_number_cmp(const void *a, const void *b);
 static int ngx_libc_cdecl ngx_expr_set_string_cmp(const void *a, const void *b);
 static int ngx_libc_cdecl ngx_expr_set_string_case_cmp(const void *a,
@@ -93,15 +82,13 @@ static void ngx_expr_when_insert(ngx_rbtree_node_t *temp,
 static ngx_int_t ngx_expr_copy_str(ngx_pool_t *pool, ngx_str_t *dst,
     ngx_str_t *src);
 static void *ngx_expr_prepare_slot(ngx_conf_t *cf, ngx_command_t *cmd,
-    void *conf, size_t element_size, size_t value_offset,
-    size_t expr_id_offset, ngx_expr_init_value_pt init,
+    void   *conf, size_t element_size, size_t value_offset,
+    size_t  expr_id_offset, ngx_expr_init_value_pt init,
     ngx_uint_t *created);
 static char *ngx_expr_call_slot(ngx_conf_t *cf, ngx_command_t *cmd,
-    void *conf, size_t element_size, size_t value_offset,
-    size_t expr_id_offset, ngx_expr_init_value_pt init,
+    void   *conf, size_t element_size, size_t value_offset,
+    size_t  expr_id_offset, ngx_expr_init_value_pt init,
     char *(*setter)(ngx_conf_t *, ngx_command_t *, void *));
-static ngx_int_t ngx_expr_parse_number(ngx_str_t *value,
-    ngx_expr_number_t *number);
 static ngx_int_t ngx_expr_parse_ipv4(ngx_str_t *value, in_addr_t *addr);
 static void ngx_expr_ip_range_insert_value(ngx_rbtree_node_t *temp,
     ngx_rbtree_node_t *node, ngx_rbtree_node_t *sentinel);
@@ -357,8 +344,8 @@ ngx_expr_parse_terms(ngx_conf_t *cf,
     ngx_expr_registry_t *registry, ngx_uint_t first,
     ngx_array_t *terms)
 {
-    ngx_str_t               name, *value;
-    ngx_uint_t              i, negative;
+    ngx_str_t                name, *value;
+    ngx_uint_t               i, negative;
     ngx_expr_term_t         *term;
     ngx_expr_name_t         *entry;
 
@@ -538,7 +525,7 @@ ngx_expr_get_when_id(ngx_conf_t *cf, ngx_expr_registry_t *registry,
 ngx_int_t
 ngx_expr_validate_names(ngx_conf_t *cf, ngx_expr_registry_t *registry)
 {
-    ngx_uint_t              i;
+    ngx_uint_t               i;
     ngx_expr_name_t         *name;
 
     name = registry->names.elts;
@@ -636,7 +623,7 @@ ngx_expr_str_contains(ngx_str_t *value, ngx_str_t *part, ngx_uint_t ignore_case)
 }
 
 
-static ngx_int_t
+ngx_int_t
 ngx_expr_parse_number(ngx_str_t *value, ngx_expr_number_t *number)
 {
     size_t       i, dot;
@@ -661,7 +648,7 @@ ngx_expr_parse_number(ngx_str_t *value, ngx_expr_number_t *number)
     dot = value->len;
     digit = 0;
 
-    for (; i < value->len; i++) {
+    for ( /* void */ ; i < value->len; i++) {
         if (value->data[i] == '.') {
             if (dot != value->len) {
                 return NGX_ERROR;
@@ -735,7 +722,7 @@ ngx_expr_compare_numbers(ngx_str_t *a, ngx_str_t *b, ngx_int_t *result)
 }
 
 
-static ngx_int_t
+ngx_int_t
 ngx_expr_number_compare(ngx_expr_number_t *a, ngx_expr_number_t *b)
 {
     u_char     da, db;
@@ -917,7 +904,7 @@ ngx_int_t
 ngx_expr_parse_uint_range(ngx_str_t *value, ngx_int_t *start, ngx_int_t *end)
 {
     u_char      *dash;
-    ngx_str_t   first, last;
+    ngx_str_t    first, last;
 
     dash = ngx_strlchr(value->data, value->data + value->len, '-');
 
@@ -1072,10 +1059,10 @@ ngx_int_t
 ngx_expr_parse_ip_item(ngx_str_t *value, ngx_expr_ip_item_t *item)
 {
     u_char               *dash;
-    ngx_int_t            rc;
-    ngx_str_t            first, last;
-    ngx_cidr_t           cidr;
-    ngx_expr_ip_t        ip;
+    ngx_int_t             rc;
+    ngx_str_t             first, last;
+    ngx_cidr_t            cidr;
+    ngx_expr_ip_t         ip;
 
     ngx_memzero(item, sizeof(ngx_expr_ip_item_t));
 
@@ -1160,7 +1147,7 @@ ngx_int_t
 ngx_expr_parse_ip_items(ngx_conf_t *cf, ngx_uint_t first, ngx_array_t **items)
 {
     ngx_str_t                  *value;
-    ngx_uint_t                 i, n;
+    ngx_uint_t                  i, n;
     ngx_expr_ip_item_t         *item;
 
     value = cf->args->elts;
@@ -1191,9 +1178,9 @@ static void
 ngx_expr_ip_range_insert_value(ngx_rbtree_node_t *temp,
     ngx_rbtree_node_t *node, ngx_rbtree_node_t *sentinel)
 {
-    ngx_int_t                      rc;
+    ngx_int_t                        rc;
     ngx_rbtree_node_t              **p;
-    ngx_expr_ip_range_node_t       *range, *current;
+    ngx_expr_ip_range_node_t        *range, *current;
 
     range = ngx_rbtree_data(node, ngx_expr_ip_range_node_t, node);
 
@@ -1263,7 +1250,7 @@ static ngx_int_t
 ngx_expr_ip_range_tree_match_node(ngx_rbtree_node_t *node,
     ngx_rbtree_node_t *sentinel, u_char *address, size_t key_len)
 {
-    ngx_int_t                      rc;
+    ngx_int_t                       rc;
     ngx_expr_ip_range_node_t       *range, *left;
 
     if (node == sentinel) {
@@ -1315,10 +1302,10 @@ ngx_expr_parse_ip_ranges(ngx_conf_t *cf, ngx_uint_t first,
     ngx_expr_ip_ranges_t **ranges)
 {
     ngx_str_t                      *value;
-    ngx_uint_t                     i, n;
-    ngx_uint_t                     j;
+    ngx_uint_t                      i, n;
+    ngx_uint_t                      j;
     in_addr_t                      start, end;
-    ngx_expr_ip_item_t             item;
+    ngx_expr_ip_item_t              item;
     ngx_expr_ip_range_node_t       *node;
     ngx_expr_ip_ranges_t           *ip_ranges;
 
@@ -1533,7 +1520,7 @@ ngx_expr_find_ctx(ngx_array_t *values,
     size_t expr_id_offset)
 {
     u_char                     *p;
-    ngx_uint_t                 i;
+    ngx_uint_t                  i;
     ngx_expr_when_id_t         *id;
 
     if (values == NULL || values == NGX_CONF_UNSET_PTR) {
@@ -1559,7 +1546,7 @@ ngx_conf_get_expr_ctx(void *data, ngx_array_t *values,
     ngx_expr_eval_pt eval)
 {
     u_char                     *p;
-    ngx_uint_t                 i;
+    ngx_uint_t                  i;
     ngx_expr_when_id_t         *expr_id;
 
     if (values == NULL || values == NGX_CONF_UNSET_PTR) {
@@ -1645,8 +1632,8 @@ ngx_expr_append_array(ngx_conf_t *cf, ngx_array_t **values,
 
 static ngx_int_t
 ngx_expr_append_default(ngx_conf_t *cf, ngx_array_t **values,
-    size_t element_size, size_t value_offset, size_t value_size,
-    size_t expr_id_offset, const void *default_value)
+    size_t  element_size, size_t value_offset, size_t value_size,
+    size_t  expr_id_offset, const void *default_value)
 {
     u_char                    *ctx;
     ngx_expr_when_id_t        *expr_id;
@@ -1678,8 +1665,8 @@ ngx_expr_append_default(ngx_conf_t *cf, ngx_array_t **values,
 
 static ngx_int_t
 ngx_expr_init_expr_array(ngx_conf_t *cf, ngx_array_t **values,
-    size_t element_size, size_t value_offset, size_t value_size,
-    size_t expr_id_offset, const void *default_value)
+    size_t  element_size, size_t value_offset, size_t value_size,
+    size_t  expr_id_offset, const void *default_value)
 {
     if (ngx_expr_array_has_values(*values)) {
         if ((*values)->size != element_size) {
@@ -1702,8 +1689,8 @@ ngx_expr_init_expr_array(ngx_conf_t *cf, ngx_array_t **values,
 
 static ngx_int_t
 ngx_expr_merge_expr_array(ngx_conf_t *cf, ngx_array_t **values,
-    ngx_array_t *prev, size_t element_size, size_t value_offset,
-    size_t value_size, size_t expr_id_offset, const void *default_value)
+    ngx_array_t  *prev, size_t element_size, size_t value_offset,
+    size_t        value_size, size_t expr_id_offset, const void *default_value)
 {
     if (!ngx_expr_array_has_values(*values)) {
         if (ngx_expr_array_has_values(prev)) {
@@ -2164,9 +2151,9 @@ ngx_expr_prepare_slot(ngx_conf_t *cf, ngx_command_t *cmd, void *conf,
     size_t element_size, size_t value_offset, size_t expr_id_offset,
     ngx_expr_init_value_pt init, ngx_uint_t *created)
 {
-    void                     *ctx;
+    void                      *ctx;
     ngx_array_t              **array;
-    ngx_expr_when_id_t       *expr_id;
+    ngx_expr_when_id_t        *expr_id;
 
     array = (ngx_array_t **) ((u_char *) conf + cmd->offset);
 
@@ -2207,11 +2194,11 @@ ngx_expr_call_slot(ngx_conf_t *cf, ngx_command_t *cmd, void *conf,
     ngx_expr_init_value_pt init,
     char *(*setter)(ngx_conf_t *, ngx_command_t *, void *))
 {
-    char            *rv;
-    void            *ctx;
-    ngx_uint_t      created;
+    char             *rv;
+    void             *ctx;
+    ngx_uint_t        created;
     ngx_array_t     **array;
-    ngx_command_t   local_cmd;
+    ngx_command_t     local_cmd;
 
     created = 0;
     ctx = ngx_expr_prepare_slot(cf, cmd, conf, element_size,

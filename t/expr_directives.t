@@ -18,8 +18,8 @@ select STDERR; $| = 1;
 select STDOUT; $| = 1;
 
 my $t = Test::Nginx->new()
-    ->has(qw/http gzip sub ngx_expr_module/)
-    ->plan(7);
+    ->has(qw/http sub ngx_expr_module/)
+    ->plan(9);
 
 $t->write_file_expand('nginx.conf', <<'EOF');
 
@@ -37,19 +37,11 @@ http {
         listen       127.0.0.1:8080;
         server_name  localhost;
 
-        expr do_gzip = $arg_gzip 1;
+        expr in_list num_in $arg_value 1 $arg_last;
+        expr in_range num_range $arg_value $arg_max;
         expr do_sub = $arg_sub 1;
         expr do_error = $arg_error 1;
 
-        when do_gzip {
-            gzip on;
-            gzip_comp_level 1;
-            gzip_min_length 1;
-        }
-
-        gzip off;
-        gzip_min_length 1;
-        gzip_types text/plain;
         sub_filter_types text/plain;
         sub_filter_once off;
 
@@ -61,11 +53,20 @@ http {
             error_page 418 =200 /handled;
         }
 
-        location = /gzip {
+        location = /list {
             default_type text/plain;
-            return 200 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-                        bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-                        cccccccccccccccccccccccccccccccccccccccccccccccccc';
+            when in_list {
+                sub_filter needle matched;
+            }
+            return 200 'needle';
+        }
+
+        location = /range {
+            default_type text/plain;
+            when in_range {
+                sub_filter needle matched;
+            }
+            return 200 'needle';
         }
 
         location = /sub {
@@ -95,29 +96,19 @@ is(http_content(http_get('/sub?sub=1')), 'before replaced after',
 is(http_content(http_get('/sub?sub=0')), 'before needle after',
     'conditional sub_filter is skipped on miss');
 
-like(http_gzip('/gzip?gzip=1'), qr/^Content-Encoding: gzip/m,
-    'conditional gzip applies on match');
-unlike(http_gzip('/gzip?gzip=0'), qr/^Content-Encoding: gzip/m,
-    'conditional gzip is skipped on miss');
+is(http_content(http_get('/list?value=002.00&last=2')), 'matched',
+    'dynamic numeric list matches a later normalized value');
+is(http_content(http_get('/list?value=2&last=3')), 'needle',
+    'dynamic numeric list re-evaluates the last operand');
+is(http_content(http_get('/range?value=-0.0&max=3')), 'matched',
+    'single-bound numeric range includes negative zero');
+is(http_content(http_get('/range?value=-0.1&max=3')), 'needle',
+    'single-bound numeric range rejects negative numbers');
 
 my $response = http_get('/error?error=1');
 like($response, qr/^HTTP\/1\.1 200/, 'conditional error_page applies on match');
 is(http_content($response), 'handled', 'conditional error_page target body');
 like(http_get('/error?error=0'), qr/^HTTP\/1\.1 418/,
     'conditional error_page is skipped on miss');
-
-###############################################################################
-
-sub http_gzip {
-    my ($uri) = @_;
-
-    return http(<<EOF);
-GET $uri HTTP/1.1
-Host: localhost
-Connection: close
-Accept-Encoding: gzip
-
-EOF
-}
 
 ###############################################################################
