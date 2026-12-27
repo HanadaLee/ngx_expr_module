@@ -1303,11 +1303,10 @@ ngx_http_expr_time_handler(ngx_http_request_t *r,
         }
     }
 
-    if (time->use_local_time) {
-        ngx_localtime(now, &tm);
-
-    } else {
-        ngx_gmtime(now + time->gmt_offset, &tm);
+    if (ngx_expr_get_time(now, time->use_local_time, time->gmt_offset, &tm)
+        != NGX_OK)
+    {
+        return 0;
     }
 
     result = ngx_expr_range_matches(&time->year, tm.ngx_tm_year)
@@ -1553,31 +1552,31 @@ ngx_http_expr_number_handler(ngx_http_request_t *r,
     }
 
     if (definition->func->type == NGX_EXPR_FUNC_NUM_RANGE) {
-        if (ngx_expr_parse_number(&a, &left) != NGX_OK) {
-            return 0;
-        }
-
-        if (definition->u.values[2].value.data == NULL) {
-            if (left.negative || ngx_expr_parse_number(&b, &right) != NGX_OK)
-            {
-                return 0;
-            }
-
-            result = ngx_expr_number_compare(&left, &right);
-            return ngx_http_expr_apply_negation(definition, result <= 0);
-        }
-
-        if (ngx_expr_parse_number(&b, &right) != NGX_OK
-            || ngx_expr_number_compare(&left, &right) < 0
-            || ngx_http_complex_value(r, &definition->u.values[2], &b)
-               != NGX_OK
+        if (ngx_expr_parse_number(&a, &left) != NGX_OK
             || ngx_expr_parse_number(&b, &right) != NGX_OK)
         {
             return 0;
         }
 
-        result = ngx_expr_number_compare(&left, &right);
-        return ngx_http_expr_apply_negation(definition, result <= 0);
+        if (definition->u.values[2].value.data == NULL) {
+            result = !left.negative;
+
+        } else {
+            result = ngx_expr_number_compare(&left, &right) >= 0;
+
+            if (ngx_http_complex_value(r, &definition->u.values[2], &b)
+                != NGX_OK
+                || ngx_expr_parse_number(&b, &right) != NGX_OK)
+            {
+                return 0;
+            }
+        }
+
+        if (result) {
+            result = ngx_expr_number_compare(&left, &right) <= 0;
+        }
+
+        return ngx_http_expr_apply_negation(definition, result);
     }
 
     if (ngx_expr_compare_numbers(&a, &b, &result) != NGX_OK) {

@@ -112,6 +112,8 @@ http {
         expr h65 !num_gt 1 2;
         expr h66 num_ge 2 2;
         expr h67 !num_ge 1 2;
+        expr h68 !num_range -1 5;
+        expr h69 !num_range -1 0 5;
 
         expr h_all and h01 h02 h03 h04 h05 h06 h07 h08 h09 h10
                             h11 h12 h13 h14 h15 h16 h17 h18 h19 h20
@@ -119,7 +121,7 @@ http {
                             h31 h32 h33 h34 h35 h36 h37 h38 h39 h40
                             h41 h42 h43 h44 h45 h46 h47 h48 h49 h50
                             h51 h52 h53 h54 h55 h56 h57 h58 h59 h60
-                            h61 h62 h63 h64 h65 h66 h67;
+                            h61 h62 h63 h64 h65 h66 h67 h68 h69;
 
         expr scope_flag bool true;
 
@@ -225,6 +227,8 @@ stream {
         expr s65 !num_gt 1 2;
         expr s66 num_ge 2 2;
         expr s67 !num_ge 1 2;
+        expr s68 !num_range -1 5;
+        expr s69 !num_range -1 0 5;
 
         expr s_all and s01 s02 s03 s04 s05 s06 s07 s08 s09 s10
                             s11 s12 s13 s14 s15 s16 s17 s18 s19 s20
@@ -232,7 +236,7 @@ stream {
                             s31 s32 s33 s34 s35 s36 s37 s38 s39 s40
                             s41 s42 s43 s44 s45 s46 s47 s48 s49 s50
                             s51 s52 s53 s54 s55 s56 s57 s58 s59 s60
-                            s61 s62 s63 s64 s65 s66 s67;
+                            s61 s62 s63 s64 s65 s66 s67 s68 s69;
 
         when s_all {
             access_log %%TESTDIR%%/stream-matrix-hit.log expr_test;

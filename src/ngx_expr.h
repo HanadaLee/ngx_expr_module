@@ -276,6 +276,8 @@ ngx_int_t ngx_expr_set_time_range(ngx_conf_t *cf,
     ngx_int_t          minimum, ngx_int_t maximum, const char *field);
 ngx_int_t ngx_expr_parse_timezone(ngx_conf_t *cf, ngx_str_t *value,
     ngx_int_t *gmt_offset);
+ngx_int_t ngx_expr_get_time(time_t now, ngx_uint_t local, ngx_int_t offset,
+    ngx_tm_t *tm);
 ngx_int_t ngx_expr_range_matches(ngx_expr_range_t *range, ngx_int_t value);
 ngx_int_t ngx_expr_parse_ip(ngx_str_t *value, ngx_expr_ip_t *ip);
 ngx_int_t ngx_expr_is_cidr(ngx_str_t *value);

@@ -996,6 +996,53 @@ ngx_expr_parse_timezone(ngx_conf_t *cf, ngx_str_t *value, ngx_int_t *gmt_offset)
 
 
 ngx_int_t
+ngx_expr_get_time(time_t now, ngx_uint_t local, ngx_int_t offset, ngx_tm_t *tm)
+{
+#if (NGX_HAVE_LOCALTIME_R)
+    struct tm   value;
+#endif
+    struct tm  *tp;
+
+    if (!local) {
+        if ((offset > 0 && now > NGX_MAX_TIME_T_VALUE - offset)
+            || (offset < 0
+                && now < -NGX_MAX_TIME_T_VALUE - 1 - offset))
+        {
+            return NGX_ERROR;
+        }
+
+        now += offset;
+        if (now < 0 || now > 253402300799LL) {
+            return NGX_ERROR;
+        }
+
+        ngx_gmtime(now, tm);
+        return NGX_OK;
+    }
+
+#if (NGX_HAVE_LOCALTIME_R)
+    tp = localtime_r(&now, &value);
+#else
+    tp = localtime(&now);
+#endif
+
+    if (tp == NULL || tp->tm_year > (int) NGX_MAX_INT32_VALUE - 1900) {
+        return NGX_ERROR;
+    }
+
+    tm->ngx_tm_year = tp->tm_year + 1900;
+    tm->ngx_tm_mon = tp->tm_mon + 1;
+    tm->ngx_tm_mday = tp->tm_mday;
+    tm->ngx_tm_wday = tp->tm_wday;
+    tm->ngx_tm_hour = tp->tm_hour;
+    tm->ngx_tm_min = tp->tm_min;
+    tm->ngx_tm_sec = tp->tm_sec;
+
+    return NGX_OK;
+}
+
+
+ngx_int_t
 ngx_expr_range_matches(ngx_expr_range_t *range, ngx_int_t value)
 {
     return !range->set || (value >= range->start && value <= range->end);
